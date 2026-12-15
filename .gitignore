@@ -1,0 +1,14 @@
+# Compilación
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Partidas guardadas (se generan al jugar)
+saves/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

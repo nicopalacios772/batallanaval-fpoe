@@ -1,0 +1,112 @@
+/* ============ Base ============ */
+.screen {
+    -fx-background-color: #0b2545;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+}
+
+.screen .label {
+    -fx-text-fill: #e8f1f8;
+}
+
+.title {
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+}
+
+.title-small {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+/* Estas reglas van después de ".screen .label" para que ganen sobre ella. */
+.screen .muted, .screen .subtitle {
+    -fx-text-fill: #9fb3c8;
+}
+
+.screen .error {
+    -fx-text-fill: #ff8a80;
+}
+
+.screen .status {
+    -fx-font-size: 15px;
+    -fx-text-fill: #ffe082;
+}
+
+.screen .player {
+    -fx-font-weight: bold;
+}
+
+.board-title, .card-title, .legend-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.card {
+    -fx-background-color: #13315c;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+}
+
+/* ============ Botones y campos ============ */
+.button, .toggle-button {
+    -fx-background-color: #1d4e89;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-padding: 8 16;
+    -fx-cursor: hand;
+}
+
+.button:hover, .toggle-button:hover {
+    -fx-background-color: #2a64ad;
+}
+
+.toggle-button:selected {
+    -fx-background-color: #8e44ad;
+}
+
+.button.primary {
+    -fx-background-color: #f4a261;
+    -fx-text-fill: #0b2545;
+    -fx-font-weight: bold;
+}
+
+.button.primary:hover {
+    -fx-background-color: #f6b886;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.text-field {
+    -fx-background-radius: 6;
+    -fx-padding: 8;
+}
+
+/* ============ Tableros ============ */
+.board-header {
+    -fx-font-weight: bold;
+}
+
+.board-cell {
+    -fx-background-color: #4fc3f7;
+    -fx-border-color: #0277bd;
+    -fx-border-width: 0.5;
+}
+
+/* Solo en el tablero activo (turno del humano) las casillas reaccionan al mouse. */
+.board.active .board-cell:hover {
+    -fx-background-color: #b3e5fc;
+    -fx-cursor: crosshair;
+}
+
+/* Las casillas ya disparadas no se resaltan. */
+.board.active .board-cell.shot:hover {
+    -fx-background-color: #4fc3f7;
+    -fx-cursor: default;
+}
+
+.score {
+    -fx-font-weight: bold;
+}
