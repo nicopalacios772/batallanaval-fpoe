@@ -23,9 +23,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -58,8 +56,6 @@ public class GameController {
     @FXML
     private Label principalHint;
     @FXML
-    private Label positionHint;
-    @FXML
     private StackPane positionBoardHolder;
     @FXML
     private StackPane principalBoardHolder;
@@ -71,16 +67,11 @@ public class GameController {
     private ToggleButton revealButton;
     @FXML
     private Button startButton;
-    @FXML
-    private Pane dock;
-    @FXML
-    private Pane dragLayer;
 
     private final FigureFactory figures = new ClassicFigureFactory();
     private final Random random = new Random();
     private BoardView positionBoard;
     private BoardView principalBoard;
-    private ShipDragHandler shipDrag;
     private Game game;
     private GamePersistence persistence;
     private PauseTransition machineDelay;
@@ -97,14 +88,16 @@ public class GameController {
         principalBoard.setOnCellClicked(this::onPrincipalCellClicked);
         buildLegend();
 
-        // HU-1: arrastrar y soltar los barcos en el tablero de posición.
-        // Después de mover un barco se guarda la partida y se redibuja todo.
-        shipDrag = new ShipDragHandler(positionBoard, dock, dragLayer, figures,
-                () -> {
-                    autoSave();
-                    refresh();
-                },
-                statusLabel::setText);
+        // TODO(HU-1) Arrastrar y soltar barcos en el tablero de posición:
+        //  1. Mostrar al lado del tablero un "muelle" con los barcos que faltan
+        //     (figures.createShip(...)), y una forma de rotarlos (tecla R o clic derecho).
+        //  2. Al arrastrar (setOnMouseDragged o setOnDragDetected/setOnDragOver):
+        //     positionBoard.coordinateAt(x, y) da la casilla bajo el mouse y
+        //     game.getHuman().getBoard().canPlace(...) dice si cabe (pintar verde/rojo).
+        //  3. Al soltar: game.placeHumanShip(new Ship(...)) dentro de un try/catch de
+        //     InvalidPlacementException; si falla, devolver el barco al muelle y mostrar
+        //     e.getMessage() en statusLabel. Luego autoSave() y refresh().
+        //  4. Para mover un barco ya colocado: game.removeHumanShip(ship) y colocarlo de nuevo.
     }
 
     /**
@@ -117,14 +110,9 @@ public class GameController {
     public void init(Game game, GamePersistence persistence) {
         this.game = game;
         this.persistence = persistence;
-        shipDrag.setGame(game);
-        // La tecla R (girar el barco que se arrastra) se escucha en toda la ventana.
-        statusLabel.getScene().addEventFilter(KeyEvent.KEY_PRESSED, shipDrag::onKeyPressed);
         playerLabel.setText("Capitán: " + game.getHuman().getNickname());
         statusLabel.setText(initialMessage());
         refresh();
-        // La ventana se midió antes de llenar el muelle: se vuelve a medir para que quepa todo.
-        statusLabel.getScene().getWindow().sizeToScene();
         if (game.getPhase() == GamePhase.PLAYING && game.getTurn() == Turn.MACHINE) {
             // La partida se guardó justo cuando le tocaba a la máquina.
             scheduleMachineTurn();
@@ -139,7 +127,7 @@ public class GameController {
     @FXML
     private void onRandomPlacement() {
         game.placeHumanFleetRandomly(random);
-        statusLabel.setText("Flota colocada al azar. Puedes arrastrar los barcos para moverlos o iniciar la batalla.");
+        statusLabel.setText("Flota colocada al azar. Puedes repetir o iniciar la batalla.");
         autoSave();
         refresh();
     }
@@ -251,18 +239,8 @@ public class GameController {
         principalBoard.render(machineBoard, revealing || phase == GamePhase.FINISHED);
         principalBoard.setActive(humanTurn);
 
-        // Botones de colocación y muelle: solo antes de iniciar la batalla.
-        boolean placing = phase == GamePhase.PLACEMENT;
-        placementPanel.setVisible(placing);
-        placementPanel.setManaged(placing);
-        dock.setVisible(placing);
-        dock.setManaged(placing);
-        if (placing) {
-            shipDrag.refresh();
-        }
-        positionHint.setText(placing
-                ? "Arrastra los barcos aquí · tecla R para girar"
-                : "Tu flota (solo observación)");
+        placementPanel.setVisible(phase == GamePhase.PLACEMENT);
+        placementPanel.setManaged(phase == GamePhase.PLACEMENT);
         startButton.setDisable(!humanBoard.isFleetComplete());
 
         if (phase == GamePhase.PLACEMENT) {
@@ -279,7 +257,7 @@ public class GameController {
 
     private String initialMessage() {
         return switch (game.getPhase()) {
-            case PLACEMENT -> "Arrastra tus barcos desde el muelle al tablero de posición y pulsa «Iniciar batalla».";
+            case PLACEMENT -> "Coloca tu flota en el tablero de posición y pulsa «Iniciar batalla».";
             case PLAYING -> game.getTurn() == Turn.HUMAN
                     ? "Partida recuperada. Tu turno: dispara en el tablero principal."
                     : "Partida recuperada. Turno de la máquina…";

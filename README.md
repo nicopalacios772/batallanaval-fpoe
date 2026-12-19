@@ -26,7 +26,7 @@ src/main/java/com/example/batallanaval/
 │   └── exceptions/  InvalidPlacementException (marcada), CellAlreadyShotException (no marcada)
 ├── persistence/              GamePersistence ← Facade, SerializableFileHandler, PlainTextFileHandler
 ├── view/                     BoardView, FigureFactory ← Abstract Factory, ClassicFigureFactory, Views
-└── controller/               WelcomeController, GameController, ShipDragHandler (arrastrar y soltar)
+└── controller/               WelcomeController, GameController
 src/main/resources/com/example/batallanaval/
 ├── welcome-view.fxml, game-view.fxml   (se pueden abrir con Scene Builder)
 └── styles.css
@@ -36,7 +36,7 @@ src/main/resources/com/example/batallanaval/
 
 | HU | Estado | Notas |
 |---|---|---|
-| HU-1 Colocación de barcos | ✅ | Se arrastran desde el muelle al tablero de posición (`ShipDragHandler`). Mientras se arrastra, las casillas se pintan de verde si el barco cabe y de rojo si no; la tecla **R** lo gira. Un barco ya colocado se puede mover, o quitar soltándolo fuera del tablero. También existe **«Colocar al azar»**. |
+| HU-1 Colocación de barcos | 🟡 Parcial | Validaciones listas en el modelo (`Board.placeShip`, `canPlace`, `Game.placeHumanShip`). Por ahora solo hay **«Colocar al azar»**. **Falta arrastrar y soltar y rotar**: ver el `TODO(HU-1)` en `GameController.initialize()`. |
 | HU-2 Disparos | ✅ | Agua (X), tocado (bomba) y hundido (llama, con el barco completo). El turno se conserva al acertar. |
 | HU-3 Ver flota enemiga | ✅ | Botón «Ver flota enemiga», disponible solo antes de iniciar la batalla. |
 | HU-4 IA de la máquina | ✅ | Coloca su flota al azar y dispara al azar sin repetir casillas (cola barajada). |
@@ -45,6 +45,7 @@ src/main/resources/com/example/batallanaval/
 
 ## Pendientes sugeridos
 
+- [ ] **HU-1:** arrastrar y soltar los barcos y rotarlos (tecla R o clic derecho).
 - [ ] Mejorar las figuras 2D en `ClassicFigureFactory` si el grupo quiere un estilo propio.
 - [ ] Revisar y completar el Javadoc (**Tools → Generate JavaDoc…** en IntelliJ).
 - [ ] Preguntar al profesor si los barcos pueden quedar pegados (hoy está permitido).
