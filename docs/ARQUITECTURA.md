@@ -137,6 +137,9 @@ classDiagram
         class BoardView {
             +render(Board, boolean showShips)
             +setOnCellClicked(Consumer~Coordinate~)
+            +coordinateAt(double, double) Coordinate
+            +showPreview(List~Coordinate~, boolean valid)
+            +clearPreview()
         }
         class FigureFactory {
             <<interface, Abstract Factory>>
@@ -152,6 +155,10 @@ classDiagram
     namespace controller {
         class WelcomeController
         class GameController
+        class ShipDragHandler {
+            +refresh()
+            +onKeyPressed(KeyEvent)
+        }
     }
 
     Ship --> ShipType
@@ -183,6 +190,9 @@ classDiagram
     GameController --> Game
     GameController --> BoardView : 2 tableros
     GameController --> GamePersistence : autoguardado
+    GameController --> ShipDragHandler : HU-1
+    ShipDragHandler --> BoardView : vista previa verde/roja
+    ShipDragHandler --> Game : placeHumanShip
 ```
 
 ## Capas (MVC)
@@ -218,7 +228,7 @@ Regla de oro: **el modelo nunca importa nada de `javafx`**. Si lo hace, `ObjectO
 
 | Tipo | Clase | Se lanza en | Se atrapa en |
 |---|---|---|---|
-| Propia, **marcada** | `InvalidPlacementException extends Exception` | `Board.placeShip` | El controlador, al soltar un barco en un lugar inválido |
+| Propia, **marcada** | `InvalidPlacementException extends Exception` | `Board.placeShip` | `ShipDragHandler`, al soltar un barco en un lugar inválido |
 | Propia, **no marcada** | `CellAlreadyShotException extends RuntimeException` | `Board.shoot` | `GameController`, al hacer clic en una casilla ya disparada |
 | Java, **marcada** | `IOException`, `ClassNotFoundException` | `GamePersistence` | Los controladores, que muestran una alerta |
 | Java, **no marcada** | `IllegalArgumentException`, `IllegalStateException` | `Coordinate`, `Game`, `Player` | Errores de programación, como disparar fuera de turno |
@@ -233,6 +243,6 @@ Regla de oro: **el modelo nunca importa nada de `javafx`**. Si lo hace, `ObjectO
 ## Flujo de pantallas
 
 1. **Bienvenida** (`welcome-view.fxml`): si hay una partida sin terminar, ofrece **Continuar** (HU-6). Si no, pide el nickname y permite **Nuevo juego**.
-2. **Juego** (`game-view.fxml`), fase **PLACEMENT**: el jugador coloca su flota (HU-1). Desde aquí puede **ver la flota enemiga** (HU-3). Botón **Iniciar batalla**.
+2. **Juego** (`game-view.fxml`), fase **PLACEMENT**: el jugador arrastra su flota desde el muelle al tablero de posición, con vista previa verde/roja y la tecla R para girar (HU-1). Desde aquí puede **ver la flota enemiga** (HU-3). Botón **Iniciar batalla**.
 3. **Juego**, fase **PLAYING**: clic en el tablero principal para disparar (HU-2). La máquina responde (HU-4). Se guarda tras cada disparo (HU-5).
 4. **Juego**, fase **FINISHED**: se anuncia el ganador. Al volver a abrir el juego empieza una partida nueva (HU-6).

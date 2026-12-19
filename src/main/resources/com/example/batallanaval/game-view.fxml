@@ -5,68 +5,85 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.batallanaval.controller.GameController"
-            styleClass="screen">
+<!-- La raíz es un StackPane con dos capas: la pantalla del juego y, encima,
+     la capa donde se dibuja el barco que se está arrastrando (HU-1). -->
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.batallanaval.controller.GameController"
+           styleClass="screen">
 
-    <top>
-        <VBox spacing="6">
-            <padding>
-                <Insets top="16" right="24" bottom="8" left="24"/>
-            </padding>
-            <HBox alignment="CENTER_LEFT" spacing="16">
-                <Label text="Batalla Naval" styleClass="title-small"/>
+    <BorderPane>
+        <top>
+            <VBox spacing="6">
+                <padding>
+                    <Insets top="16" right="24" bottom="8" left="24"/>
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="16">
+                    <Label text="Batalla Naval" styleClass="title-small"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="playerLabel" styleClass="player"/>
+                    <Button text="Menú principal" onAction="#onBackToMenu"/>
+                </HBox>
+                <Label fx:id="statusLabel" styleClass="status" wrapText="true"/>
+            </VBox>
+        </top>
+
+        <center>
+            <HBox alignment="TOP_CENTER" spacing="28">
+                <padding>
+                    <Insets top="8" right="24" bottom="8" left="24"/>
+                </padding>
+
+                <VBox alignment="TOP_CENTER" spacing="4">
+                    <Label text="Tablero de posición" styleClass="board-title"/>
+                    <Label fx:id="positionHint" text="Tu flota (solo observación)" styleClass="muted"/>
+                    <!-- El BoardView se agrega desde GameController.initialize() -->
+                    <StackPane fx:id="positionBoardHolder"/>
+                    <!-- Muelle (HU-1): barcos que faltan por colocar. Lo llena ShipDragHandler
+                         y solo se ve antes de iniciar la batalla. -->
+                    <FlowPane fx:id="dock" hgap="12" vgap="8" styleClass="dock">
+                        <VBox.margin>
+                            <Insets top="6"/>
+                        </VBox.margin>
+                    </FlowPane>
+                </VBox>
+
+                <VBox alignment="TOP_CENTER" spacing="4">
+                    <Label text="Tablero principal" styleClass="board-title"/>
+                    <Label fx:id="principalHint" text="Territorio enemigo" styleClass="muted"/>
+                    <StackPane fx:id="principalBoardHolder"/>
+                </VBox>
+
+                <!-- La leyenda se llena desde GameController con las mismas figuras 2D del tablero -->
+                <VBox fx:id="legendBox" spacing="10" styleClass="card" minWidth="130"/>
+            </HBox>
+        </center>
+
+        <bottom>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <padding>
+                    <Insets top="8" right="24" bottom="18" left="24"/>
+                </padding>
+                <!-- Controles de la fase de colocación (se ocultan al iniciar la batalla) -->
+                <HBox fx:id="placementPanel" alignment="CENTER_LEFT" spacing="12">
+                    <Button text="Colocar al azar" onAction="#onRandomPlacement"/>
+                    <ToggleButton fx:id="revealButton" text="Ver flota enemiga" onAction="#onToggleReveal"/>
+                    <Button fx:id="startButton" text="Iniciar batalla" onAction="#onStartBattle"
+                            styleClass="primary"/>
+                </HBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="playerLabel" styleClass="player"/>
-                <Button text="Menú principal" onAction="#onBackToMenu"/>
+                <Label fx:id="scoreLabel" styleClass="score"/>
             </HBox>
-            <Label fx:id="statusLabel" styleClass="status" wrapText="true"/>
-        </VBox>
-    </top>
+        </bottom>
+    </BorderPane>
 
-    <center>
-        <HBox alignment="TOP_CENTER" spacing="28">
-            <padding>
-                <Insets top="8" right="24" bottom="8" left="24"/>
-            </padding>
-
-            <VBox alignment="TOP_CENTER" spacing="4">
-                <Label text="Tablero de posición" styleClass="board-title"/>
-                <Label text="Tu flota (solo observación)" styleClass="muted"/>
-                <!-- El BoardView se agrega desde GameController.initialize() -->
-                <StackPane fx:id="positionBoardHolder"/>
-            </VBox>
-
-            <VBox alignment="TOP_CENTER" spacing="4">
-                <Label text="Tablero principal" styleClass="board-title"/>
-                <Label fx:id="principalHint" text="Territorio enemigo" styleClass="muted"/>
-                <StackPane fx:id="principalBoardHolder"/>
-            </VBox>
-
-            <!-- La leyenda se llena desde GameController con las mismas figuras 2D del tablero -->
-            <VBox fx:id="legendBox" spacing="10" styleClass="card" minWidth="130"/>
-        </HBox>
-    </center>
-
-    <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <padding>
-                <Insets top="8" right="24" bottom="18" left="24"/>
-            </padding>
-            <!-- Controles de la fase de colocación (se ocultan al iniciar la batalla) -->
-            <HBox fx:id="placementPanel" alignment="CENTER_LEFT" spacing="12">
-                <Button text="Colocar al azar" onAction="#onRandomPlacement"/>
-                <ToggleButton fx:id="revealButton" text="Ver flota enemiga" onAction="#onToggleReveal"/>
-                <Button fx:id="startButton" text="Iniciar batalla" onAction="#onStartBattle"
-                        styleClass="primary"/>
-            </HBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="scoreLabel" styleClass="score"/>
-        </HBox>
-    </bottom>
-</BorderPane>
+    <!-- Capa transparente encima de todo: aquí se dibuja el barco mientras se
+         arrastra. Es mouseTransparent para no quitarle los clics a los tableros. -->
+    <Pane fx:id="dragLayer" mouseTransparent="true"/>
+</StackPane>

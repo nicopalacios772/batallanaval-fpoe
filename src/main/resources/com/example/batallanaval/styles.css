@@ -110,3 +110,30 @@
 .score {
     -fx-font-weight: bold;
 }
+
+/* ============ Colocación de barcos (HU-1) ============ */
+/* Muelle con los barcos que faltan por colocar. */
+.dock {
+    -fx-background-color: #13315c;
+    -fx-background-radius: 10;
+    -fx-padding: 10;
+}
+
+.dock-item {
+    -fx-padding: 2 4;
+    -fx-background-radius: 6;
+    -fx-cursor: open-hand;
+}
+
+.dock-item:hover {
+    -fx-background-color: #1d4e89;
+}
+
+/* Vista previa al arrastrar: verde si el barco cabe, rojo si no. */
+.board .preview.valid {
+    -fx-background-color: rgba(46, 204, 64, 0.7);
+}
+
+.board .preview.invalid {
+    -fx-background-color: rgba(244, 47, 47, 0.75);
+}
