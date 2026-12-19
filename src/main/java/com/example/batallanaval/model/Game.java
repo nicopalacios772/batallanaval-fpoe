@@ -70,7 +70,23 @@ public class Game implements Serializable {
     }
 
     /**
-     * Quita un barco del jugador humano (para moverlo).
+     * Mueve o gira un barco ya colocado del jugador humano.
+     *
+     * @param ship        barco que ya está en el tablero
+     * @param origin      nueva casilla inicial
+     * @param orientation nueva orientación
+     * @return el barco en su nueva posición
+     * @throws InvalidPlacementException si la nueva posición no es válida (el barco no se mueve)
+     * @throws IllegalStateException     si la batalla ya empezó
+     */
+    public Ship moveHumanShip(Ship ship, Coordinate origin, Orientation orientation)
+            throws InvalidPlacementException {
+        requirePhase(GamePhase.PLACEMENT);
+        return human.getBoard().moveShip(ship, origin, orientation);
+    }
+
+    /**
+     * Quita un barco del jugador humano (vuelve al muelle).
      *
      * @param ship barco a quitar
      * @throws IllegalStateException si la batalla ya empezó
@@ -78,6 +94,16 @@ public class Game implements Serializable {
     public void removeHumanShip(Ship ship) {
         requirePhase(GamePhase.PLACEMENT);
         human.getBoard().removeShip(ship);
+    }
+
+    /**
+     * Quita todos los barcos del jugador humano.
+     *
+     * @throws IllegalStateException si la batalla ya empezó
+     */
+    public void clearHumanShips() {
+        requirePhase(GamePhase.PLACEMENT);
+        human.getBoard().clearShips();
     }
 
     /**

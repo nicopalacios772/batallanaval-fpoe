@@ -10,9 +10,12 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -29,6 +32,8 @@ public class BoardView extends GridPane {
     private final FigureFactory figures;
     private Consumer<Coordinate> onCellClicked;
     private boolean active;
+    /** Casillas de la sombra que se ve mientras se arrastra un barco. */
+    private final List<Node> previewCells = new ArrayList<>();
 
     /**
      * @param cellSize tamaño en píxeles de cada casilla
@@ -56,6 +61,7 @@ public class BoardView extends GridPane {
      */
     public void render(Board board, boolean showShips) {
         getChildren().clear();
+        previewCells.clear();
 
         // 1. Encabezados: letras arriba, números a la izquierda.
         for (int i = 0; i < Board.SIZE; i++) {
@@ -132,6 +138,32 @@ public class BoardView extends GridPane {
     /** @return tamaño de cada casilla en píxeles */
     public double getCellSize() {
         return cellSize;
+    }
+
+    /**
+     * Pinta la "sombra" del barco que se está arrastrando: verde si cabe ahí,
+     * roja si no. Las casillas fuera del tablero simplemente no se pintan.
+     *
+     * @param cells casillas que ocuparía el barco
+     * @param valid {@code true} si la posición es válida
+     */
+    public void showPreview(List<Coordinate> cells, boolean valid) {
+        clearPreview();
+        for (Coordinate cell : cells) {
+            if (cell.isInside()) {
+                Region shade = new Region();
+                shade.getStyleClass().add(valid ? "preview-valid" : "preview-invalid");
+                shade.setMouseTransparent(true);
+                add(shade, cell.col() + 1, cell.row() + 1);
+                previewCells.add(shade);
+            }
+        }
+    }
+
+    /** Borra la sombra del barco arrastrado. */
+    public void clearPreview() {
+        getChildren().removeAll(previewCells);
+        previewCells.clear();
     }
 
     private StackPane createCell(Coordinate coordinate, boolean shot) {

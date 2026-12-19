@@ -41,6 +41,12 @@ class GameTest {
         game.startBattle();
         Ship ship = new Ship(ShipType.FRAGATA, new Coordinate(0, 0), Orientation.HORIZONTAL);
         assertThrows(IllegalStateException.class, () -> game.placeHumanShip(ship));
+
+        Ship placed = game.getHuman().getBoard().getShips().get(0);
+        assertThrows(IllegalStateException.class,
+                () -> game.moveHumanShip(placed, new Coordinate(0, 0), Orientation.VERTICAL));
+        assertThrows(IllegalStateException.class, () -> game.removeHumanShip(placed));
+        assertThrows(IllegalStateException.class, () -> game.clearHumanShips());
     }
 
     @Test

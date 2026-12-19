@@ -35,9 +35,14 @@
                 <Insets top="8" right="24" bottom="8" left="24"/>
             </padding>
 
+            <!-- Panel lateral: durante la colocación muestra el muelle con los barcos
+                 por colocar; durante la batalla, la leyenda. Lo llena GameController. -->
+            <VBox fx:id="sidePanel" spacing="10" styleClass="card"
+                  minWidth="220" prefWidth="220" maxWidth="220"/>
+
             <VBox alignment="TOP_CENTER" spacing="4">
                 <Label text="Tablero de posición" styleClass="board-title"/>
-                <Label text="Tu flota (solo observación)" styleClass="muted"/>
+                <Label fx:id="positionHint" text="Tu flota" styleClass="muted"/>
                 <!-- El BoardView se agrega desde GameController.initialize() -->
                 <StackPane fx:id="positionBoardHolder"/>
             </VBox>
@@ -47,9 +52,6 @@
                 <Label fx:id="principalHint" text="Territorio enemigo" styleClass="muted"/>
                 <StackPane fx:id="principalBoardHolder"/>
             </VBox>
-
-            <!-- La leyenda se llena desde GameController con las mismas figuras 2D del tablero -->
-            <VBox fx:id="legendBox" spacing="10" styleClass="card" minWidth="130"/>
         </HBox>
     </center>
 
@@ -61,6 +63,7 @@
             <!-- Controles de la fase de colocación (se ocultan al iniciar la batalla) -->
             <HBox fx:id="placementPanel" alignment="CENTER_LEFT" spacing="12">
                 <Button text="Colocar al azar" onAction="#onRandomPlacement"/>
+                <Button text="Quitar todos" onAction="#onClearShips"/>
                 <ToggleButton fx:id="revealButton" text="Ver flota enemiga" onAction="#onToggleReveal"/>
                 <Button fx:id="startButton" text="Iniciar batalla" onAction="#onStartBattle"
                         styleClass="primary"/>

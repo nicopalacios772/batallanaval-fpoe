@@ -47,11 +47,8 @@ public class Board implements Serializable {
      *                                   otro barco o ya están todos los de su tipo
      */
     public void placeShip(Ship ship) throws InvalidPlacementException {
-        validatePlacement(ship.getType(), ship.getCells());
-        ships.add(ship);
-        for (Coordinate cell : ship.getCells()) {
-            grid[cell.row()][cell.col()] = ship;
-        }
+        validatePlacement(ship.getType(), ship.getCells(), null);
+        addShip(ship);
     }
 
     /**
@@ -65,7 +62,7 @@ public class Board implements Serializable {
      */
     public boolean canPlace(ShipType type, Coordinate origin, Orientation orientation) {
         try {
-            validatePlacement(type, Ship.cellsFor(type, origin, orientation));
+            validatePlacement(type, Ship.cellsFor(type, origin, orientation), null);
             return true;
         } catch (InvalidPlacementException e) {
             return false;
@@ -73,11 +70,63 @@ public class Board implements Serializable {
     }
 
     /**
-     * Revisa las tres reglas de colocación. Es el único lugar donde están,
-     * para no repetirlas en {@link #placeShip} y {@link #canPlace}.
+     * Pregunta si un barco ya colocado podría moverse a otra posición.
+     * El barco no choca consigo mismo: puede correrse una casilla aunque la
+     * nueva posición se cruce con la que ocupa ahora.
+     *
+     * @param ship        barco que ya está en el tablero
+     * @param origin      nueva casilla inicial
+     * @param orientation nueva orientación
+     * @return {@code true} si el movimiento sería válido
      */
-    private void validatePlacement(ShipType type, List<Coordinate> cells) throws InvalidPlacementException {
-        if (countPlaced(type) >= type.getCountInFleet()) {
+    public boolean canMove(Ship ship, Coordinate origin, Orientation orientation) {
+        try {
+            validatePlacement(ship.getType(), Ship.cellsFor(ship.getType(), origin, orientation), ship);
+            return true;
+        } catch (InvalidPlacementException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Mueve o gira un barco ya colocado. Si la nueva posición no es válida,
+     * el barco se queda exactamente donde estaba.
+     *
+     * @param ship        barco que ya está en el tablero
+     * @param origin      nueva casilla inicial
+     * @param orientation nueva orientación (la misma para solo moverlo, la contraria para girarlo)
+     * @return el barco en su nueva posición (es un objeto nuevo, porque {@link Ship} no cambia)
+     * @throws InvalidPlacementException si la nueva posición se sale o se superpone con otro barco
+     * @throws IllegalArgumentException  si el barco no está en este tablero
+     * @throws IllegalStateException     si el tablero ya recibió disparos
+     */
+    public Ship moveShip(Ship ship, Coordinate origin, Orientation orientation) throws InvalidPlacementException {
+        requireNoShots();
+        if (!ships.contains(ship)) {
+            throw new IllegalArgumentException("Ese barco no está en este tablero.");
+        }
+        Ship moved = new Ship(ship.getType(), origin, orientation);
+        // Primero se valida; solo si todo está bien se cambia el tablero.
+        validatePlacement(moved.getType(), moved.getCells(), ship);
+        removeShip(ship);
+        addShip(moved);
+        return moved;
+    }
+
+    /**
+     * Revisa las tres reglas de colocación. Es el único lugar donde están,
+     * para no repetirlas en {@link #placeShip}, {@link #canPlace} y {@link #moveShip}.
+     *
+     * @param ignored barco que se está moviendo y que por tanto no cuenta como
+     *                obstáculo ni como "ya colocado"; {@code null} si es un barco nuevo
+     */
+    private void validatePlacement(ShipType type, List<Coordinate> cells, Ship ignored)
+            throws InvalidPlacementException {
+        int alreadyPlaced = countPlaced(type);
+        if (ignored != null && ignored.getType() == type) {
+            alreadyPlaced--;
+        }
+        if (alreadyPlaced >= type.getCountInFleet()) {
             throw new InvalidPlacementException(
                     "Ya colocaste todos los barcos de tipo " + type.getDisplayName() + ".");
         }
@@ -85,15 +134,24 @@ public class Board implements Serializable {
             if (!cell.isInside()) {
                 throw new InvalidPlacementException("El barco se sale del tablero.");
             }
-            if (grid[cell.row()][cell.col()] != null) {
+            Ship occupant = grid[cell.row()][cell.col()];
+            if (occupant != null && occupant != ignored) {
                 throw new InvalidPlacementException(
                         "El barco se superpone con otro en " + cell.toLabel() + ".");
             }
         }
     }
 
+    /** Agrega un barco ya validado a la lista y a la matriz. */
+    private void addShip(Ship ship) {
+        ships.add(ship);
+        for (Coordinate cell : ship.getCells()) {
+            grid[cell.row()][cell.col()] = ship;
+        }
+    }
+
     /**
-     * Quita un barco del tablero (para moverlo durante la colocación).
+     * Quita un barco del tablero (por ejemplo, para devolverlo al muelle).
      *
      * @param ship barco a quitar
      * @throws IllegalStateException si el tablero ya recibió disparos

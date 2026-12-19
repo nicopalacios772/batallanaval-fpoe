@@ -8,7 +8,7 @@ El diagrama de clases, los patrones, las excepciones y las estructuras de datos 
 
 1. En IntelliJ IDEA: **File → Open…** y elegir la carpeta del proyecto (la que tiene `pom.xml`).
 2. Esperar a que Maven descargue las dependencias.
-3. Ejecutar `Main` (`src/main/java/com/example/batallanaval/Main.java`), o desde la pestaña Maven: **Plugins → javafx → javafx:run**.
+3. Ejecutar `batallapplication` (`src/main/java/com/example/batallanaval/Main.java`), o desde la pestaña Maven: **Plugins → javafx → javafx:run**.
 
 Las pruebas están en `src/test/java` y se corren con **Maven → Lifecycle → test**.
 
@@ -36,7 +36,7 @@ src/main/resources/com/example/batallanaval/
 
 | HU | Estado | Notas |
 |---|---|---|
-| HU-1 Colocación de barcos | 🟡 Parcial | Validaciones listas en el modelo (`Board.placeShip`, `canPlace`, `Game.placeHumanShip`). Por ahora solo hay **«Colocar al azar»**. **Falta arrastrar y soltar y rotar**: ver el `TODO(HU-1)` en `GameController.initialize()`. |
+| HU-1 Colocación de barcos | ✅ | Arrastrar desde el **muelle** al tablero, con sombra verde/roja. Se puede mover un barco ya colocado, girarlo con **clic derecho**, cambiar la orientación del muelle con **R** y devolver un barco arrastrándolo al muelle. También están «Colocar al azar» y «Quitar todos». Todo queda bloqueado al iniciar la batalla. |
 | HU-2 Disparos | ✅ | Agua (X), tocado (bomba) y hundido (llama, con el barco completo). El turno se conserva al acertar. |
 | HU-3 Ver flota enemiga | ✅ | Botón «Ver flota enemiga», disponible solo antes de iniciar la batalla. |
 | HU-4 IA de la máquina | ✅ | Coloca su flota al azar y dispara al azar sin repetir casillas (cola barajada). |
@@ -45,11 +45,10 @@ src/main/resources/com/example/batallanaval/
 
 ## Pendientes sugeridos
 
-- [ ] **HU-1:** arrastrar y soltar los barcos y rotarlos (tecla R o clic derecho).
 - [ ] Mejorar las figuras 2D en `ClassicFigureFactory` si el grupo quiere un estilo propio.
 - [ ] Revisar y completar el Javadoc (**Tools → Generate JavaDoc…** en IntelliJ).
 - [ ] Preguntar al profesor si los barcos pueden quedar pegados (hoy está permitido).
-- [ ] Crear el repositorio en GitHub con una rama por integrante y trabajar por Pull Requests.
+- [x] Crear el repositorio en GitHub. Falta crear una rama por integrante y trabajar por Pull Requests.
 
 ## Flujo de trabajo con Git (sugerido)
 
