@@ -115,4 +115,52 @@ class BoardTest {
     void unshotCellHasNoResult() {
         assertNull(board.getShotResult(new Coordinate(1, 1)));
     }
+
+    @Test
+    void shipCanMoveOverItsOwnCells() throws InvalidPlacementException {
+        Ship ship = new Ship(ShipType.SUBMARINO, new Coordinate(0, 0), Orientation.HORIZONTAL);
+        board.placeShip(ship);
+
+        // Correrlo una casilla a la derecha: A1-C1 pasa a B1-D1 (se cruza consigo mismo).
+        assertTrue(board.canMove(ship, new Coordinate(0, 1), Orientation.HORIZONTAL));
+        Ship moved = board.moveShip(ship, new Coordinate(0, 1), Orientation.HORIZONTAL);
+
+        assertNull(board.getShipAt(new Coordinate(0, 0)));
+        assertEquals(moved, board.getShipAt(new Coordinate(0, 3)));
+        assertEquals(1, board.getShips().size());
+    }
+
+    @Test
+    void movingTheOnlyCarrierDoesNotCountAsASecondOne() throws InvalidPlacementException {
+        Ship carrier = new Ship(ShipType.PORTAAVIONES, new Coordinate(0, 0), Orientation.HORIZONTAL);
+        board.placeShip(carrier);
+        assertTrue(board.canMove(carrier, new Coordinate(5, 5), Orientation.VERTICAL));
+    }
+
+    @Test
+    void invalidMoveLeavesTheShipWhereItWas() throws InvalidPlacementException {
+        Ship ship = new Ship(ShipType.DESTRUCTOR, new Coordinate(0, 0), Orientation.HORIZONTAL);
+        board.placeShip(ship);
+        board.placeShip(new Ship(ShipType.FRAGATA, new Coordinate(5, 5), Orientation.HORIZONTAL));
+
+        assertThrows(InvalidPlacementException.class,
+                () -> board.moveShip(ship, new Coordinate(5, 4), Orientation.HORIZONTAL));
+        assertThrows(InvalidPlacementException.class,
+                () -> board.moveShip(ship, new Coordinate(0, 9), Orientation.HORIZONTAL));
+
+        assertEquals(ship, board.getShipAt(new Coordinate(0, 0)));
+        assertEquals(ship, board.getShipAt(new Coordinate(0, 1)));
+    }
+
+    @Test
+    void shipCanBeRotatedInPlace() throws InvalidPlacementException {
+        Ship ship = new Ship(ShipType.SUBMARINO, new Coordinate(2, 2), Orientation.HORIZONTAL);
+        board.placeShip(ship);
+
+        Ship rotated = board.moveShip(ship, ship.getOrigin(), ship.getOrientation().rotate());
+
+        assertEquals(Orientation.VERTICAL, rotated.getOrientation());
+        assertEquals(rotated, board.getShipAt(new Coordinate(4, 2)));
+        assertNull(board.getShipAt(new Coordinate(2, 4)));
+    }
 }

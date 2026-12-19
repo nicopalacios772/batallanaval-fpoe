@@ -8,8 +8,12 @@ import java.io.IOException;
 
 /**
  * Punto de entrada del juego Batalla Naval.
+ * @author Juan Camilo Morales
+ * @author Nicolas Palacios
+ * @author Juan Camilo Pinzon
+ * @version 1.0
  */
-public class Main extends Application {
+public class batallapplication extends Application {
 
     /**
      * Abre la ventana con la pantalla de bienvenida.

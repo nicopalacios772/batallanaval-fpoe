@@ -110,3 +110,26 @@
 .score {
     -fx-font-weight: bold;
 }
+
+/* ============ Colocación de barcos (HU-1) ============ */
+/* Sombra del barco que se arrastra: verde si cabe, roja si no. */
+.preview-valid {
+    -fx-background-color: rgba(102, 187, 106, 0.6);
+}
+
+.preview-invalid {
+    -fx-background-color: rgba(229, 57, 53, 0.6);
+}
+
+/* Barcos del muelle: se pueden arrastrar. */
+.dock-ship {
+    -fx-cursor: move;
+}
+
+.dock-ship:hover {
+    -fx-effect: dropshadow(gaussian, #ffe082, 8, 0.5, 0, 0);
+}
+
+.screen .small {
+    -fx-font-size: 11px;
+}

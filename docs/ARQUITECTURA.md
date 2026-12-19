@@ -52,7 +52,9 @@ classDiagram
             -List~Ship~ ships
             -HashMap shots
             +canPlace(ShipType, Coordinate, Orientation) boolean
+            +canMove(Ship, Coordinate, Orientation) boolean
             +placeShip(Ship)
+            +moveShip(Ship, Coordinate, Orientation) Ship
             +removeShip(Ship)
             +placeFleetRandomly(Random)
             +shoot(Coordinate) ShotResult
@@ -73,6 +75,9 @@ classDiagram
             -MachinePlayer machine
             -GamePhase phase
             -Turn turn
+            +placeHumanShip(Ship)
+            +moveHumanShip(Ship, Coordinate, Orientation) Ship
+            +removeHumanShip(Ship)
             +startBattle()
             +humanShoots(Coordinate) Shot
             +machineShoots() Shot
@@ -137,6 +142,8 @@ classDiagram
         class BoardView {
             +render(Board, boolean showShips)
             +setOnCellClicked(Consumer~Coordinate~)
+            +showPreview(List~Coordinate~, boolean valid)
+            +clearPreview()
         }
         class FigureFactory {
             <<interface, Abstract Factory>>
@@ -218,7 +225,7 @@ Regla de oro: **el modelo nunca importa nada de `javafx`**. Si lo hace, `ObjectO
 
 | Tipo | Clase | Se lanza en | Se atrapa en |
 |---|---|---|---|
-| Propia, **marcada** | `InvalidPlacementException extends Exception` | `Board.placeShip` | El controlador, al soltar un barco en un lugar inválido |
+| Propia, **marcada** | `InvalidPlacementException extends Exception` | `Board.placeShip`, `Board.moveShip` | `GameController`, al soltar o girar un barco en un lugar inválido: muestra el motivo |
 | Propia, **no marcada** | `CellAlreadyShotException extends RuntimeException` | `Board.shoot` | `GameController`, al hacer clic en una casilla ya disparada |
 | Java, **marcada** | `IOException`, `ClassNotFoundException` | `GamePersistence` | Los controladores, que muestran una alerta |
 | Java, **no marcada** | `IllegalArgumentException`, `IllegalStateException` | `Coordinate`, `Game`, `Player` | Errores de programación, como disparar fuera de turno |
@@ -233,6 +240,17 @@ Regla de oro: **el modelo nunca importa nada de `javafx`**. Si lo hace, `ObjectO
 ## Flujo de pantallas
 
 1. **Bienvenida** (`welcome-view.fxml`): si hay una partida sin terminar, ofrece **Continuar** (HU-6). Si no, pide el nickname y permite **Nuevo juego**.
-2. **Juego** (`game-view.fxml`), fase **PLACEMENT**: el jugador coloca su flota (HU-1). Desde aquí puede **ver la flota enemiga** (HU-3). Botón **Iniciar batalla**.
+2. **Juego** (`game-view.fxml`), fase **PLACEMENT**: el jugador coloca su flota (HU-1) arrastrando los barcos desde el **muelle** al tablero de posición. Mientras arrastra ve una sombra verde (cabe) o roja (no cabe). Puede mover un barco ya colocado, girarlo con clic derecho, devolverlo al muelle arrastrándolo hasta allí, cambiar la orientación del muelle con la tecla **R**, o usar «Colocar al azar» y «Quitar todos». Desde aquí puede **ver la flota enemiga** (HU-3). Botón **Iniciar batalla**.
+
+### Cómo funciona arrastrar y soltar (HU-1)
+
+| Evento de JavaFX | Nodo | Qué hace `GameController` |
+|---|---|---|
+| `DRAG_DETECTED` | Barco del muelle o tablero de posición | Guarda qué se arrastra (`DragInfo`) y llama `startDragAndDrop` con una imagen del barco |
+| `DRAG_OVER` | Tablero de posición | Calcula la casilla inicial y pide a `Board.canPlace`/`canMove` si cabe. Pinta la sombra con `BoardView.showPreview` |
+| `DRAG_DROPPED` | Tablero de posición | `Game.placeHumanShip` o `moveHumanShip` en un `try/catch` de `InvalidPlacementException`. Luego guarda |
+| `DRAG_DROPPED` | Muelle (panel lateral) | `Game.removeHumanShip`: el barco vuelve al muelle |
+| `DRAG_DONE` | Origen del arrastre | Limpia la sombra y redibuja |
+| `MOUSE_CLICKED` (botón derecho) | Tablero de posición | Gira el barco en su sitio con `moveHumanShip` |
 3. **Juego**, fase **PLAYING**: clic en el tablero principal para disparar (HU-2). La máquina responde (HU-4). Se guarda tras cada disparo (HU-5).
 4. **Juego**, fase **FINISHED**: se anuncia el ganador. Al volver a abrir el juego empieza una partida nueva (HU-6).
